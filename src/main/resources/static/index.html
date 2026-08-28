@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConnectHub - Social Network & Messaging</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+</head>
+<body class="logged-out">
+
+  <!-- =========================================================================
+       Application Header & Navigation
+       ========================================================================= -->
+  <header class="app-header" style="display: none;">
+    <div class="header-container">
+      
+      <!-- Brand Logo -->
+      <a href="#dashboard" class="brand-logo">
+        <div class="brand-icon">🌐</div>
+        <span>ConnectHub</span>
+      </a>
+
+      <!-- Global Quick Search -->
+      <div class="header-search">
+        <span class="header-search-icon">🔍</span>
+        <input type="text" id="global-search-input" placeholder="Search people by name or username...">
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="header-nav">
+        <a href="#dashboard" class="nav-link" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="#friends" class="nav-link" data-view="friends">
+          <span class="nav-icon">👥</span>
+          <span>Friends</span>
+        </a>
+
+        <a href="#requests" class="nav-link" data-view="requests">
+          <span class="nav-icon">📬</span>
+          <span>Requests</span>
+          <span class="badge badge-count" id="nav-requests-badge" style="display: none;">0</span>
+        </a>
+
+        <a href="#chat" class="nav-link" data-view="chat">
+          <span class="nav-icon">💬</span>
+          <span>Messages</span>
+          <span class="badge badge-count" id="nav-chat-badge" style="display: none;">0</span>
+        </a>
+
+        <!-- Notifications Dropdown Button -->
+        <div style="position: relative;">
+          <button class="nav-link" id="notifications-nav-btn" style="background: none; border: none;">
+            <span class="nav-icon">🔔</span>
+            <span class="badge badge-count" id="nav-notifications-badge" style="display: none;">0</span>
+          </button>
+
+          <!-- Notifications Dropdown Menu -->
+          <div class="dropdown-menu" id="notifications-dropdown-menu" style="width: 320px; right: 0;">
+            <div style="padding: 12px 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 0.9rem;">Notifications</strong>
+              <button class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" onclick="App.markAllNotificationsRead()">Mark all read</button>
+            </div>
+            <div id="notifications-list-container" style="max-height: 360px; overflow-y: auto;">
+              <!-- Notifications populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- User Profile Dropdown -->
+        <div style="position: relative;">
+          <div class="user-menu-trigger" id="user-menu-btn">
+            <div id="header-user-avatar"></div>
+            <span id="header-user-name" style="font-weight: 600; font-size: 0.88rem; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</span>
+            <span style="font-size: 0.7rem; color: var(--text-muted);">▼</span>
+          </div>
+
+          <div class="dropdown-menu" id="user-dropdown-menu">
+            <a href="#profile" class="dropdown-item">
+              <span>👤</span> View Profile
+            </a>
+            <a href="#search" class="dropdown-item">
+              <span>🔍</span> Find Users
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item logout-btn" style="color: var(--danger);">
+              <span>🚪</span> Sign Out
+            </a>
+          </div>
+        </div>
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       Main Content Container
+       ========================================================================= -->
+  <main class="main-container">
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: Authentication (Login & Registration)
+         ----------------------------------------------------------------------- -->
+    <section id="auth-view" class="view-section">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          
+          <div class="auth-header">
+            <div class="brand-icon">🌐</div>
+            <h2>ConnectHub</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Connect and message with friends</p>
+          </div>
+
+          <!-- Tabs -->
+          <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="tab-login-btn">Sign In</button>
+            <button class="auth-tab-btn" id="tab-register-btn">Create Account</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-username">Username or Email</label>
+              <input type="text" id="login-username" class="form-control" placeholder="e.g. ahmed or ahmed@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Sign In</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" style="display: none;">
+            <div class="form-group">
+              <label for="reg-name">Full Name</label>
+              <input type="text" id="reg-name" class="form-control" placeholder="e.g. Ahmed Khan" required>
+            </div>
+            <div class="form-group">
+              <label for="reg-username">Username</label>
+              <input type="text" id="reg-username" class="form-control" placeholder="e.g. ahmed_khan" required>
+              <span class="form-hint">Only letters, numbers, dots, and underscores</span>
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email Address</label>
+              <input type="email" id="reg-email" class="form-control" placeholder="e.g. ahmed@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <input type="password" id="reg-password" class="form-control" placeholder="At least 6 characters" required minlength="6">
+            </div>
+            <div class="form-group">
+              <label for="reg-confirm-password">Confirm Password</label>
+              <input type="password" id="reg-confirm-password" class="form-control" placeholder="Re-enter password" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="reg-submit-btn">Create Account</button>
+          </form>
+
+          <!-- Quick Demo Buttons -->
+          <div class="quick-accounts-box">
+            <div style="font-weight: 600; margin-bottom: 6px; color: var(--primary);">💡 Quick Demo Accounts:</div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Auth.quickFill('ahmed', 'password123')">Login as Ahmed</button>
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Auth.quickFill('sara', 'password123')">Login as Sara</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: User Dashboard
+         ----------------------------------------------------------------------- -->
+    <section id="dashboard-view" class="view-section">
+      
+      <!-- Welcome Banner -->
+      <div id="dashboard-welcome" class="dashboard-welcome-banner"></div>
+
+      <!-- Quick Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" onclick="window.location.hash='#friends'">
+          <div class="stat-icon emerald">👥</div>
+          <div class="stat-data">
+            <h3 id="dash-stat-friends">0</h3>
+            <p>Total Friends</p>
+          </div>
+        </div>
+
+        <div class="stat-card" onclick="window.location.hash='#requests'">
+          <div class="stat-icon amber">📬</div>
+          <div class="stat-data">
+            <h3 id="dash-stat-requests">0</h3>
+            <p>Pending Requests</p>
+          </div>
+        </div>
+
+        <div class="stat-card" onclick="window.location.hash='#chat'">
+          <div class="stat-icon indigo">💬</div>
+          <div class="stat-data">
+            <h3 id="dash-stat-messages">0</h3>
+            <p>Unread Messages</p>
+          </div>
+        </div>
+
+        <div class="stat-card" onclick="window.location.hash='#search'">
+          <div class="stat-icon sky">🔍</div>
+          <div class="stat-data">
+            <h3 style="font-size: 1.1rem; padding-top: 4px;">Discover</h3>
+            <p>Find new friends</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard 2-column Grid -->
+      <div class="dashboard-layout-grid">
+        
+        <!-- Left: Recent Conversations -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Conversations</h3>
+            <a href="#chat" class="btn btn-secondary btn-sm">All Messages</a>
+          </div>
+          <div class="card-body" style="padding: 0;">
+            <div id="dash-recent-chats"></div>
+          </div>
+        </div>
+
+        <!-- Right: Pending Requests & Friends Preview -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          
+          <div class="card">
+            <div class="card-header">
+              <h3>Pending Requests</h3>
+              <a href="#requests" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+              <div id="dash-pending-requests"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Active Friends</h3>
+              <a href="#friends" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+              <div id="dash-friends-preview"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: User Search
+         ----------------------------------------------------------------------- -->
+    <section id="search-view" class="view-section">
+      <div style="margin-bottom: 24px;">
+        <h2>Search People</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Find and connect with other users on ConnectHub</p>
+        
+        <div style="margin-top: 16px; max-width: 600px; display: flex; gap: 10px;">
+          <input type="text" id="search-page-input" class="form-control" placeholder="Search by name or username...">
+          <button class="btn btn-primary" onclick="App.loadSearchPage(document.getElementById('search-page-input').value)">Search</button>
+        </div>
+      </div>
+
+      <div class="user-card-grid" id="search-results-grid"></div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: Friends List
+         ----------------------------------------------------------------------- -->
+    <section id="friends-view" class="view-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+          <h2>My Friends <span id="friends-total-count" style="color: var(--text-muted); font-weight: normal; font-size: 1.2rem;"></span></h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">People you are connected with</p>
+        </div>
+        <a href="#search" class="btn btn-primary btn-sm">+ Add More Friends</a>
+      </div>
+
+      <div class="user-card-grid" id="friends-grid"></div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: Friend Requests
+         ----------------------------------------------------------------------- -->
+    <section id="requests-view" class="view-section">
+      <div style="margin-bottom: 20px;">
+        <h2>Friend Requests</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Manage incoming invitations and outgoing requests</p>
+      </div>
+
+      <div class="tabs-container">
+        <button class="tab-btn active" id="tab-incoming-requests">
+          <span>Incoming Requests</span>
+          <span class="badge badge-count" id="incoming-req-badge" style="display: none;">0</span>
+        </button>
+        <button class="tab-btn" id="tab-outgoing-requests">
+          <span>Sent Requests</span>
+        </button>
+      </div>
+
+      <!-- Incoming Requests List -->
+      <div id="incoming-requests-section">
+        <div id="incoming-requests-list"></div>
+      </div>
+
+      <!-- Outgoing Requests List -->
+      <div id="outgoing-requests-section" style="display: none;">
+        <div id="outgoing-requests-list"></div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: 1-to-1 Private Chat
+         ----------------------------------------------------------------------- -->
+    <section id="chat-view" class="view-section">
+      <div class="chat-container">
+        
+        <!-- Left Sidebar: Conversations & Friends -->
+        <div class="chat-sidebar">
+          <div class="chat-sidebar-header">
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">Messages</h3>
+            <input type="text" id="chat-search-friends" placeholder="Filter friends...">
+          </div>
+          <div class="conversation-list" id="chat-conversations-list"></div>
+        </div>
+
+        <!-- Right Main Chat Area -->
+        <div class="chat-main hide-mobile">
+          
+          <!-- Friend Header -->
+          <div class="chat-header" id="active-chat-header">
+            <div style="color: var(--text-muted); font-size: 0.9rem;">Loading chat...</div>
+          </div>
+
+          <!-- Message History Bubbles -->
+          <div class="chat-messages-area" id="chat-messages-area">
+            <div class="empty-state" style="margin: auto;">
+              <p>Select a friend to begin conversation</p>
+            </div>
+          </div>
+
+          <!-- Message Input Box -->
+          <div class="chat-input-container" id="chat-input-area" style="display: none;">
+            <input type="text" id="chat-message-input" placeholder="Type a message... (Press Enter to send)" autocomplete="off">
+            <button class="btn btn-primary" id="chat-send-btn" style="border-radius: var(--radius-full); padding: 10px 20px;">
+              <span>Send</span>
+              <span>➤</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: User Profile & Settings
+         ----------------------------------------------------------------------- -->
+    <section id="profile-view" class="view-section">
+      <div style="margin-bottom: 20px;">
+        <h2>User Profile</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Manage personal details and account security</p>
+      </div>
+
+      <div class="profile-grid">
+        
+        <!-- Left: Profile Summary Card -->
+        <div class="card">
+          <div class="card-body" id="profile-info-card"></div>
+        </div>
+
+        <!-- Right: Edit Profile & Password (for self) -->
+        <div id="profile-edit-section" style="display: flex; flex-direction: column; gap: 24px;">
+          
+          <!-- Edit Details Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Edit Profile</h3>
+            </div>
+            <div class="card-body">
+              <form id="edit-profile-form">
+                <div class="form-group">
+                  <label for="edit-name">Full Name</label>
+                  <input type="text" id="edit-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="edit-email">Email Address</label>
+                  <input type="email" id="edit-email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="edit-bio">Bio / About Me</label>
+                  <textarea id="edit-bio" class="form-control" rows="3" placeholder="Tell friends about yourself..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="edit-avatar-url">Profile Picture URL (Optional)</label>
+                  <input type="url" id="edit-avatar-url" class="form-control" placeholder="https://example.com/avatar.jpg">
+                </div>
+                <button type="submit" class="btn btn-primary" id="edit-profile-submit-btn">Save Changes</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Change Password Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Change Password</h3>
+            </div>
+            <div class="card-body">
+              <form id="change-password-form">
+                <div class="form-group">
+                  <label for="pwd-current">Current Password</label>
+                  <input type="password" id="pwd-current" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                  <label for="pwd-new">New Password</label>
+                  <input type="password" id="pwd-new" class="form-control" placeholder="At least 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                  <label for="pwd-confirm">Confirm New Password</label>
+                  <input type="password" id="pwd-confirm" class="form-control" placeholder="Re-enter new password" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-secondary" id="change-pwd-submit-btn">Update Password</button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       Modal Dialog (Confirmation / Alerts)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="app-modal-backdrop">
+    <div class="modal-content">
+      <div class="card-header">
+        <h3 id="modal-title">Confirm Action</h3>
+      </div>
+      <div class="card-body" id="modal-body"></div>
+      <div class="card-header" id="modal-footer" style="justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-color); border-bottom: none;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Toast Notification Alerts Container
+       ========================================================================= -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
